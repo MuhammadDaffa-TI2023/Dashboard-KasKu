@@ -1,22 +1,30 @@
 import React, { useState } from "react";
 import Sidebar from "./components/Sidebar";
+
 import OutletPage from "./pages/OutletPage";
 import TransaksiPage from "./pages/TransaksiPage";
 import LaporanPage from "./pages/LaporanPage";
-import EksporPage from "./pages/EksporPage";
+import CategoriesPage from "./pages/CategoriesPage";
+
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
+
+import UserManagementAdmin from "./pages/UserManagementAdmin";
+import DashboardAdmin from "./pages/DashboardAdmin";
+
 import "bootstrap/dist/css/bootstrap.min.css";
 
 export default function App() {
   const rawUser = localStorage.getItem("user");
   const token = localStorage.getItem("token");
-  const user =
-    rawUser && rawUser !== "undefined"
-      ? JSON.parse(rawUser)
-      : {};
 
-  const [page, setPage] = useState("outlet");
+  const user =
+    rawUser && rawUser !== "undefined" ? JSON.parse(rawUser) : {};
+
+  const defaultPage =
+    user.role === "admin" ? "dashboardAdmin" : "transaksi";
+
+  const [page, setPage] = useState(defaultPage);
   const [authPage, setAuthPage] = useState("login");
 
   const handleLogout = () => {
@@ -34,28 +42,29 @@ export default function App() {
   }
 
   const renderPage = () => {
-    if (user.role === "pemilik") {
+    if (user.role === "admin") {
       switch (page) {
-        case "outlet":
-          return <OutletPage />;
-        case "laporan":
-          return <LaporanPage />;
-        case "ekspor":
-          return <EksporPage />;
+        case "dashboardAdmin":
+          return <DashboardAdmin />;
+        case "users":
+          return <UserManagementAdmin />;
         default:
-          return <OutletPage />;
+          return <DashboardAdmin />;
       }
-    } else {
-      switch (page) {
-        case "transaksi":
-          return <TransaksiPage />;
-        case "laporan":
-          return <LaporanPage />;
-        case "ekspor":
-          return <EksporPage />;
-        default:
-          return <TransaksiPage />;
-      }
+    }
+
+    // USER ROUTING tanpa EksporPage
+    switch (page) {
+      case "transaksi":
+        return <TransaksiPage />;
+      case "outlet":
+        return <OutletPage />;
+      case "categories":
+        return <CategoriesPage />;
+      case "laporan":
+        return <LaporanPage />;
+      default:
+        return <TransaksiPage />;
     }
   };
 
@@ -67,6 +76,7 @@ export default function App() {
         active={page}
         onLogout={handleLogout}
       />
+
       <div
         className="flex-grow-1 p-4"
         style={{ backgroundColor: "#f8f9fa", minHeight: "100vh" }}

@@ -40,3 +40,13 @@
 .read-the-docs {
   color: #888;
 }
+
+
+.table-header-blue {
+  background-color: #3B82F6 !important;
+  color: white !important;
+}
+
+.text-primary-custom {
+  color: #3B82F6 !important;
+}
